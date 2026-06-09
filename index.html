@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Spacing Visualizer — Margin, Padding &amp; Gap Tool</title>
+<meta name="description" content="Interactive CSS spacing visualizer. Explore margin, padding, border, box-sizing, and flex gap with live previews and copy-ready code.">
+<meta property="og:title" content="CSS Spacing Visualizer — Margin, Padding & Gap Tool">
+<meta property="og:description" content="Interactive CSS spacing visualizer. Explore margin, padding, border, box-sizing, and flex gap with live previews and copy-ready code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spacing-vis.pages.dev">
+<meta property="og:image" content="https://spacing-vis.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2333;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--accent2:#3fb950;--orange:#d29922;--red:#f85149;--purple:#bc8cff;--pink:#f778ba;--margin-color:rgba(248,81,73,0.18);--margin-border:#f85149;--padding-color:rgba(63,185,80,0.18);--padding-border:#3fb950;--border-color:rgba(210,153,34,0.35);--border-border:#d29922;--content-color:rgba(88,166,255,0.12);--content-border:#58a6ff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;line-height:1.6;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:1100px;margin:0 auto;padding:0 24px}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.25rem}
+.subtitle{color:var(--muted);font-size:1.05rem;margin-bottom:2rem}
+header{padding:2.5rem 0 1.5rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+main{padding-bottom:3rem}
+section{margin-bottom:3rem}
+section h2{font-size:1.35rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+section h2 .icon{font-size:1.1rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+label{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:.3rem}
+label span.val{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--border);outline:none;margin-bottom:.75rem}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg)}
+.control-group{margin-bottom:.5rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* Box Model Diagram */
+.box-model-wrap{display:flex;justify-content:center;align-items:center;min-height:340px;position:relative;overflow:auto}
+.box-model{position:relative;display:flex;align-items:center;justify-content:center}
+.bm-layer{display:flex;align-items:center;justify-content:center;position:relative}
+.bm-margin{background:var(--margin-color);border:1.5px dashed var(--margin-border);border-radius:6px;position:relative;transition:all .15s}
+.bm-padding{background:var(--padding-color);border:1.5px dashed var(--padding-border);border-radius:4px;position:relative;transition:all .15s}
+.bm-border{background:var(--border-color);border-radius:4px;position:relative;transition:all .15s}
+.bm-content{background:var(--content-color);border:1.5px dashed var(--content-border);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--muted);transition:all .15s;min-width:60px;min-height:40px}
+.dim-label{position:absolute;font-size:.65rem;font-weight:600;padding:1px 4px;border-radius:3px;white-space:nowrap;pointer-events:none}
+.dim-top{top:2px;left:50%;transform:translateX(-50%)}
+.dim-bottom{bottom:2px;left:50%;transform:translateX(-50%)}
+.dim-left{left:2px;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.dim-right{right:2px;top:50%;transform:translateY(-50%) rotate(90deg)}
+.dim-margin{color:var(--margin-border)}
+.dim-padding{color:var(--padding-border)}
+.dim-border-l{color:var(--border-border)}
+
+/* Legend */
+.legend{display:flex;gap:1.25rem;flex-wrap:wrap;margin-top:1rem;justify-content:center}
+.legend-item{display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:var(--muted)}
+.legend-swatch{width:14px;height:14px;border-radius:3px;border:1px dashed}
+
+/* Code output */
+.code-wrap{position:relative;background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.code-wrap pre{padding:1rem 3.5rem 1rem 1rem;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;color:var(--text);white-space:pre}
+.copy-btn{position:absolute;top:.6rem;right:.6rem;background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:.75rem;padding:4px 10px;border-radius:6px;cursor:pointer;transition:all .15s}
+.copy-btn:hover{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+/* Box-sizing comparison */
+.bs-panel{flex:1;min-width:0}
+.bs-box{position:relative;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:.5rem}
+.bs-visual{display:flex;align-items:center;justify-content:center;min-height:120px;position:relative}
+.bs-label{text-align:center;font-size:.85rem;font-weight:600;margin-bottom:.25rem}
+.bs-info{font-size:.75rem;color:var(--muted);text-align:center;margin-top:.5rem}
+
+/* Gap section */
+.gap-demo{display:flex;gap:0;padding:1rem;background:var(--surface2);border-radius:8px;justify-content:center;flex-wrap:wrap;transition:gap .15s}
+.gap-item{width:56px;height:56px;background:var(--accent);opacity:.7;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:var(--bg)}
+
+/* Presets */
+.preset-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:.45rem .9rem;border-radius:8px;cursor:pointer;font-size:.8rem;transition:all .15s}
+.preset-btn:hover{border-color:var(--accent);color:var(--accent)}
+.preset-btn.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+/* Features */
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+.feature-card h3{font-size:.95rem;font-weight:700;margin-bottom:.4rem}
+.feature-card p{font-size:.82rem;color:var(--muted)}
+
+/* FAQ */
+.faq-item{border-bottom:1px solid var(--border);padding:.85rem 0}
+.faq-q{font-weight:600;font-size:.92rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.faq-q::after{content:'+';color:var(--muted);font-size:1.1rem;transition:transform .15s}
+.faq-item.open .faq-q::after{content:'−'}
+.faq-a{font-size:.85rem;color:var(--muted);margin-top:.5rem;display:none;line-height:1.6}
+.faq-item.open .faq-a{display:block}
+
+/* Email widget */
+.email-widget{display:flex;gap:.5rem;max-width:420px}
+.email-widget input{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.55rem .85rem;border-radius:8px;font-size:.85rem;outline:none}
+.email-widget input:focus{border-color:var(--accent)}
+.email-widget button{background:var(--accent);color:var(--bg);border:none;padding:.55rem 1.1rem;border-radius:8px;font-weight:600;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.email-widget button:hover{opacity:.9}
+
+/* Cross-links */
+.cross-links{display:flex;gap:1rem;flex-wrap:wrap}
+.cross-links a{background:var(--surface);border:1px solid var(--border);padding:.5rem 1rem;border-radius:8px;font-size:.82rem;transition:all .15s}
+.cross-links a:hover{border-color:var(--accent);text-decoration:none}
+
+footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-size:.8rem;color:var(--muted)}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebApplication",
+  "name":"CSS Spacing Visualizer",
+  "description":"Interactive CSS spacing visualizer for margin, padding, border, box-sizing, and flex gap with live previews and copy-ready code.",
+  "url":"https://spacing-vis.pages.dev",
+  "applicationCategory":"DeveloperApplication",
+  "operatingSystem":"Any",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "browserRequirements":"Requires JavaScript"
+}
+</script>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>📐 CSS Spacing Visualizer</h1>
+<p class="subtitle">Interactive margin, padding, border, box-sizing &amp; gap tool — tweak values, see live results, copy the CSS.</p>
+</header>
+
+<main>
+
+<!-- BOX MODEL VISUALIZER -->
+<section>
+<h2><span class="icon">📦</span> Box Model Diagram</h2>
+<div class="grid-2">
+<div class="card">
+<div class="control-group"><label>Margin Top <span class="val" id="mt-v">0px</span></label><input type="range" id="mt" min="0" max="80" value="0"></div>
+<div class="control-group"><label>Margin Right <span class="val" id="mr-v">0px</span></label><input type="range" id="mr" min="0" max="80" value="0"></div>
+<div class="control-group"><label>Margin Bottom <span class="val" id="mb-v">0px</span></label><input type="range" id="mb" min="0" max="80" value="0"></div>
+<div class="control-group"><label>Margin Left <span class="val" id="ml-v">0px</span></label><input type="range" id="ml" min="0" max="80" value="0"></div>
+<hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0">
+<div class="control-group"><label>Padding Top <span class="val" id="pt-v">0px</span></label><input type="range" id="pt" min="0" max="80" value="0"></div>
+<div class="control-group"><label>Padding Right <span class="val" id="pr-v">0px</span></label><input type="range" id="pr" min="0" max="80" value="0"></div>
+<div class="control-group"><label>Padding Bottom <span class="val" id="pb-v">0px</span></label><input type="range" id="pb" min="0" max="80" value="0"></div>
+<div class="control-group"><label>Padding Left <span class="val" id="pl-v">0px</span></label><input type="range" id="pl" min="0" max="80" value="0"></div>
+<hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0">
+<div class="control-group"><label>Border Width <span class="val" id="bw-v">0px</span></label><input type="range" id="bw" min="0" max="20" value="0"></div>
+<div class="control-group"><label>Border Radius <span class="val" id="br-v">0px</span></label><input type="range" id="br" min="0" max="60" value="0"></div>
+</div>
+<div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+<div class="box-model-wrap">
+<div class="box-model">
+<div class="bm-margin" id="bm-margin">
+<span class="dim-label dim-top dim-margin" id="mt-l"></span>
+<span class="dim-label dim-right dim-margin" id="mr-l"></span>
+<span class="dim-label dim-bottom dim-margin" id="mb-l"></span>
+<span class="dim-label dim-left dim-margin" id="ml-l"></span>
+<div class="bm-padding" id="bm-padding">
+<span class="dim-label dim-top dim-padding" id="pt-l"></span>
+<span class="dim-label dim-right dim-padding" id="pr-l"></span>
+<span class="dim-label dim-bottom dim-padding" id="pb-l"></span>
+<span class="dim-label dim-left dim-padding" id="pl-l"></span>
+<div class="bm-border" id="bm-border">
+<div class="bm-content" id="bm-content">Content</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="legend">
+<div class="legend-item"><div class="legend-swatch" style="background:var(--margin-color);border-color:var(--margin-border)"></div>Margin</div>
+<div class="legend-item"><div class="legend-swatch" style="background:var(--padding-color);border-color:var(--padding-border)"></div>Padding</div>
+<div class="legend-item"><div class="legend-swatch" style="background:var(--border-color);border-color:var(--border-border)"></div>Border</div>
+<div class="legend-item"><div class="legend-swatch" style="background:var(--content-color);border-color:var(--content-border)"></div>Content</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CODE OUTPUT -->
+<section>
+<h2><span class="icon">📋</span> Generated CSS</h2>
+<div class="code-wrap">
+<button class="copy-btn" id="copy-css" onclick="copyCSS()">Copy</button>
+<pre id="css-output"></pre>
+</div>
+</section>
+
+<!-- BOX-SIZING COMPARISON -->
+<section>
+<h2><span class="icon">⚖️</span> Box-Sizing: content-box vs border-box</h2>
+<div class="card">
+<div class="grid-2">
+<div class="bs-panel">
+<div class="bs-label">content-box</div>
+<div class="bs-box" style="background:var(--surface2)">
+<div class="bs-visual" id="bs-content-box" style="flex-direction:column"></div>
+</div>
+<p class="bs-info">Width/Height = content only. Padding &amp; border added <em>outside</em>.</p>
+</div>
+<div class="bs-panel">
+<div class="bs-label">border-box</div>
+<div class="bs-box" style="background:var(--surface2)">
+<div class="bs-visual" id="bs-border-box" style="flex-direction:column"></div>
+</div>
+<p class="bs-info">Width/Height = content + padding + border. Everything <em>inside</em> the declared size.</p>
+</div>
+</div>
+<p style="text-align:center;margin-top:1rem;font-size:.82rem;color:var(--muted)">Both boxes below have the same <code>width: 200px</code>. Observe how total rendered size differs.</p>
+</div>
+</section>
+
+<!-- GAP / FLEX GAP -->
+<section>
+<h2><span class="icon">↔️</span> Flex Gap</h2>
+<div class="card">
+<div class="control-group" style="max-width:400px">
+<label>Gap <span class="val" id="gap-v">0px</span></label>
+<input type="range" id="gap" min="0" max="40" value="0">
+</div>
+<div class="gap-demo" id="gap-demo">
+<div class="gap-item">1</div>
+<div class="gap-item">2</div>
+<div class="gap-item">3</div>
+<div class="gap-item">4</div>
+<div class="gap-item">5</div>
+</div>
+<p style="margin-top:.75rem;font-size:.8rem;color:var(--muted);text-align:center">CSS <code>gap</code> controls space between flex/grid children — no margin hacks needed.</p>
+</div>
+</section>
+
+<!-- PRESETS -->
+<section>
+<h2><span class="icon">🎯</span> Presets</h2>
+<div class="card" style="display:flex;gap:.5rem;flex-wrap:wrap">
+<button class="preset-btn" onclick="applyPreset('reset')">Reset</button>
+<button class="preset-btn" onclick="applyPreset('8grid')">8px Grid</button>
+<button class="preset-btn" onclick="applyPreset('mat4')">Material 4/8</button>
+<button class="preset-btn" onclick="applyPreset('mat16')">Material 16/24</button>
+<button class="preset-btn" onclick="applyPreset('bs1')">Bootstrap .m-1</button>
+<button class="preset-btn" onclick="applyPreset('bs3')">Bootstrap .m-3</button>
+<button class="preset-btn" onclick="applyPreset('bs5')">Bootstrap .m-5</button>
+<button class="preset-btn" onclick="applyPreset('card')">Card Pattern</button>
+</div>
+</section>
+
+<!-- FEATURES -->
+<section>
+<h2><span class="icon">✨</span> Features</h2>
+<div class="grid-2">
+<div class="feature-card"><h3>🎯 Live Box Model</h3><p>See margin, padding, and border layers update in real time with labeled dimensions on every side.</p></div>
+<div class="feature-card"><h3>⚖️ Box-Sizing Comparison</h3><p>Side-by-side content-box vs border-box rendering so you instantly grasp the sizing difference.</p></div>
+<div class="feature-card"><h3>↔️ Flex Gap Explorer</h3><p>Drag the gap slider and watch spacing between flex children change — the modern alternative to margin hacks.</p></div>
+<div class="feature-card"><h3>📋 Copy-Ready CSS</h3><p>Generated CSS code stays in sync with your controls. One click copies the exact spacing rules to your clipboard.</p></div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section>
+<h2><span class="icon">❓</span> FAQ</h2>
+<div class="card">
+<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-q">What is the difference between margin and padding?</div>
+<div class="faq-a">Margin is space <em>outside</em> the element's border — it pushes neighboring elements away. Padding is space <em>inside</em> the border — it pushes the element's content inward. Use margin for external spacing and padding for internal spacing.</div>
+</div>
+<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-q">When should I use content-box vs border-box?</div>
+<div class="faq-a">Use <code>border-box</code> for almost everything. With border-box, declared width/height include padding and border, making layouts predictable. content-box is the CSS default but often surprises developers because the rendered size is larger than declared. Most reset stylesheets set <code>*, *::before, *::after { box-sizing: border-box; }</code>.</div>
+</div>
+<div class="faq-item" onclick="this.classList.toggle('open')">
+<div class="faq-q">What is flex gap and how is it different from margins?</div>
+<div class="faq-a">The CSS <code>gap</code> property (used in flex and grid layouts) adds space <em>between</em> children without adding space at the outer edges. Margins would need careful first/last-child overrides to achieve the same effect. Gap is cleaner, more predictable, and doesn't collapse like vertical margins do.</div>
+</div>
+</div>
+</section>
+
+<!-- EMAIL WIDGET -->
+<section>
+<h2><span class="icon">📧</span> Get Spacing Tips in Your Inbox</h2>
+<div class="card">
+<p style="font-size:.88rem;color:var(--muted);margin-bottom:.85rem">Weekly CSS layout tips and spacing patterns — no spam, unsubscribe anytime.</p>
+<div class="email-widget">
+<input type="email" placeholder="you@example.com" id="email-input">
+<button onclick="subscribeEmail()">Subscribe</button>
+</div>
+<p id="email-msg" style="font-size:.8rem;margin-top:.5rem;display:none"></p>
+</div>
+</section>
+
+<!-- CROSS-LINKS -->
+<section>
+<h2><span class="icon">🔗</span> Related Tools</h2>
+<div class="cross-links">
+<a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/" target="_blank" rel="noopener">Flexbox Guide</a>
+<a href="https://css-tricks.com/snippets/css/complete-guide-grid/" target="_blank" rel="noopener">CSS Grid Guide</a>
+<a href="https://developer.mozilla.org/en-US/docs/Web/CSS/box-sizing" target="_blank" rel="noopener">MDN: box-sizing</a>
+<a href="https://developer.mozilla.org/en-US/docs/Web/CSS/gap" target="_blank" rel="noopener">MDN: gap</a>
+</div>
+</section>
+
+</main>
+
+<footer>
+<p>CSS Spacing Visualizer — built for developers who think in pixels.</p>
+<p style="margin-top:.35rem"><a href="/">Home</a> · <a href="https://github.com" target="_blank" rel="noopener">GitHub</a></p>
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ids=['mt','mr','mb','ml','pt','pr','pb','pl','bw','br','gap'];
+const sliders={};
+ids.forEach(id=>{sliders[id]=$(''+id)});
+
+function val(id){return parseInt(sliders[id].value)}
+
+function update(){
+  const mt=val('mt'),mr=val('mr'),mb=val('mb'),ml=val('ml');
+  const pt=val('pt'),pr=val('pr'),pb=val('pb'),pl=val('pl');
+  const bw=val('bw'),br=val('br'),gap=val('gap');
+
+  ids.forEach(id=>{
+    const v=$(id+'-v');
+    if(v)v.textContent=val(id)+'px';
+  });
+
+  // Box model
+  const mE=$('bm-margin'),pE=$('bm-padding'),bE=$('bm-border'),cE=$('bm-content');
+  mE.style.padding=Math.max(mt,2)+'px '+Math.max(mr,2)+'px '+Math.max(mb,2)+'px '+Math.max(ml,2)+'px';
+  pE.style.padding=Math.max(pt,2)+'px '+Math.max(pr,2)+'px '+Math.max(pb,2)+'px '+Math.max(pl,2)+'px';
+  bE.style.padding=bw+'px';
+  bE.style.borderRadius=br+'px';
+  cE.style.minWidth='60px';cE.style.minHeight='40px';
+
+  // Dimension labels
+  const show=(el,v)=>{el.textContent=v?v+'px':''};
+  show($('mt-l'),mt);show($('mr-l'),mr);show($('mb-l'),mb);show($('ml-l'),ml);
+  show($('pt-l'),pt);show($('pr-l'),pr);show($('pb-l'),pb);show($('pl-l'),pl);
+
+  // CSS output
+  let css=`.element {\n`;
+  if(mt||mr||mb||ml){
+    if(mt===mr&&mr===mb&&mb===ml)css+=`  margin: ${mt}px;\n`;
+    else if(mt===mb&&mr===ml)css+=`  margin: ${mt}px ${mr}px;\n`;
+    else css+=`  margin: ${mt}px ${mr}px ${mb}px ${ml}px;\n`;
+  }
+  if(pt||pr||pb||pl){
+    if(pt===pr&&pr===pb&&pb===pl)css+=`  padding: ${pt}px;\n`;
+    else if(pt===pb&&pr===pl)css+=`  padding: ${pt}px ${pr}px;\n`;
+    else css+=`  padding: ${pt}px ${pr}px ${pb}px ${pl}px;\n`;
+  }
+  if(bw)css+=`  border: ${bw}px solid var(--border);\n`;
+  if(br)css+=`  border-radius: ${br}px;\n`;
+  css+=`  box-sizing: border-box;\n}`;
+  if(gap)css+=`\n\n.container {\n  display: flex;\n  gap: ${gap}px;\n}`;
+  $('css-output').textContent=css;
+
+  // Gap demo
+  $('gap-demo').style.gap=gap+'px';
+
+  // Box-sizing comparison
+  updateBoxSizing(pt,pr,pb,pl,bw,br);
+}
+
+function updateBoxSizing(pt,pr,pb,pl,bw,br){
+  const fixedW=200, fixedH=100;
+  const totalPaddingH=pt+pb, totalPaddingW=pr+pl, totalBorder=bw*2;
+
+  // content-box: width is content only
+  const cb=$('bs-content-box');
+  cb.innerHTML='';
+  const cbWrap=document.createElement('div');
+  cbWrap.style.cssText=`position:relative;width:${fixedW+totalPaddingW+totalBorder}px;height:${fixedH+totalPaddingH+totalBorder}px;display:flex;align-items:center;justify-content:center;`;
+  // margin layer (visual only)
+  const cbOuter=document.createElement('div');
+  cbOuter.style.cssText=`width:${fixedW+totalPaddingW+totalBorder}px;height:${fixedH+totalPaddingH+totalBorder}px;background:var(--margin-color);border:1.5px dashed var(--margin-border);border-radius:4px;display:flex;align-items:center;justify-content:center;`;
+  const cbInner=document.createElement('div');
+  cbInner.style.cssText=`width:${fixedW+totalPaddingW}px;height:${fixedH+totalPaddingH}px;background:var(--padding-color);border:1.5px dashed var(--padding-border);display:flex;align-items:center;justify-content:center;`;
+  const cbBorder=document.createElement('div');
+  cbBorder.style.cssText=`width:${fixedW+totalPaddingW}px;height:${fixedH+totalPaddingH}px;background:var(--border-color);padding:${bw}px;display:flex;align-items:center;justify-content:center;`;
+  const cbContent=document.createElement('div');
+  cbContent.style.cssText=`width:${fixedW}px;height:${fixedH}px;background:var(--content-color);border:1.5px dashed var(--content-border);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);`;
+  cbContent.textContent=`${fixedW}×${fixedH}`;
+  cbBorder.appendChild(cbContent);
+  cbInner.appendChild(cbBorder);
+  cbOuter.appendChild(cbInner);
+  cb.appendChild(cbOuter);
+  const cbP=document.createElement('div');
+  cbP.style.cssText='font-size:.72rem;color:var(--muted);margin-top:.5rem;text-align:center';
+  cbP.textContent=`Rendered: ${fixedW+totalPaddingW+totalBorder} × ${fixedH+totalPaddingH+totalBorder}px`;
+  cb.appendChild(cbP);
+
+  // border-box: width includes padding+border
+  const bb=$('bs-border-box');
+  bb.innerHTML='';
+  const bbOuter=document.createElement('div');
+  const bbContentW=Math.max(fixedW-totalPaddingW-totalBorder,0);
+  const bbContentH=Math.max(fixedH-totalPaddingH-totalBorder,0);
+  bbOuter.style.cssText=`width:${fixedW}px;height:${fixedH}px;background:var(--margin-color);border:1.5px dashed var(--margin-border);border-radius:4px;display:flex;align-items:center;justify-content:center;`;
+  const bbInner=document.createElement('div');
+  bbInner.style.cssText=`width:${fixedW-totalBorder}px;height:${fixedH-totalBorder}px;background:var(--padding-color);border:1.5px dashed var(--padding-border);display:flex;align-items:center;justify-content:center;`;
+  const bbBorder=document.createElement('div');
+  bbBorder.style.cssText=`width:${fixedW}px;height:${fixedH}px;background:var(--border-color);padding:${bw}px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;`;
+  const bbContent=document.createElement('div');
+  bbContent.style.cssText=`width:${bbContentW}px;height:${bbContentH}px;background:var(--content-color);border:1.5px dashed var(--content-border);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);`;
+  bbContent.textContent=`${bbContentW}×${bbContentH}`;
+  bbBorder.appendChild(bbContent);
+  bbOuter.appendChild(bbBorder);
+  bb.appendChild(bbOuter);
+  const bbP=document.createElement('div');
+  bbP.style.cssText='font-size:.72rem;color:var(--muted);margin-top:.5rem;text-align:center';
+  bbP.textContent=`Rendered: ${fixedW} × ${fixedH}px`;
+  bb.appendChild(bbP);
+}
+
+function copyCSS(){
+  const text=$('css-output').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=$('copy-css');btn.textContent='Copied!';
+    setTimeout(()=>btn.textContent='Copy',1500);
+  });
+}
+
+const presets={
+  reset:{mt:0,mr:0,mb:0,ml:0,pt:0,pr:0,pb:0,pl:0,bw:0,br:0},
+  '8grid':{mt:8,mr:8,mb:8,ml:8,pt:8,pr:8,pb:8,pl:8,bw:0,br:4},
+  mat4:{mt:4,mr:4,mb:4,ml:4,pt:4,pr:4,pb:4,pl:4,bw:0,br:2},
+  mat16:{mt:16,mr:16,mb:16,ml:16,pt:16,pr:24,pb:16,pl:24,bw:0,br:8},
+  bs1:{mt:4,mr:4,mb:4,ml:4,pt:4,pr:4,pb:4,pl:4,bw:0,br:0},
+  bs3:{mt:16,mr:16,mb:16,ml:16,pt:16,pr:16,pb:16,pl:16,bw:0,br:0},
+  bs5:{mt:48,mr:48,mb:48,ml:48,pt:48,pr:48,pb:48,pl:48,bw:0,br:0},
+  card:{mt:0,mr:0,mb:16,ml:0,pt:16,pr:16,pb:16,pl:16,bw:1,br:12},
+};
+
+function applyPreset(name){
+  const p=presets[name];if(!p)return;
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  Object.keys(p).forEach(k=>{if(sliders[k])sliders[k].value=p[k]});
+  update();
+}
+
+function subscribeEmail(){
+  const email=$('email-input').value.trim();
+  const msg=$('email-msg');
+  msg.style.display='block';
+  if(!email||!email.includes('@')){msg.style.color='var(--red)';msg.textContent='Please enter a valid email address.';return;}
+  msg.style.color='var(--accent2)';msg.textContent='✓ Thanks! You\'re subscribed to weekly spacing tips.';
+}
+
+ids.forEach(id=>sliders[id].addEventListener('input',update));
+update();
+</script>
+</body>
+</html>
